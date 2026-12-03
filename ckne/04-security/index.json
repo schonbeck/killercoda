@@ -1,0 +1,51 @@
+{
+  "title": "Network policy, TLS, and mesh identity",
+  "description": "Enforce ingress, egress, TLS, and workload identity.",
+  "details": {
+    "intro": {
+      "text": "intro.md",
+      "background": "setup.sh",
+      "foreground": "wait.sh"
+    },
+    "steps": [
+      {
+        "title": "01. Limit ingress to an approved client",
+        "text": "task-01.md",
+        "verify": "task-01.sh"
+      },
+      {
+        "title": "02. Restrict outbound traffic",
+        "text": "task-02.md",
+        "verify": "task-02.sh"
+      },
+      {
+        "title": "03. Issue and verify a Gateway certificate",
+        "text": "task-03.md",
+        "verify": "task-03.sh"
+      },
+      {
+        "title": "04. Use mesh identity to authorize requests",
+        "text": "task-04.md",
+        "verify": "task-04.sh"
+      }
+    ],
+    "finish": {
+      "text": "finish.md"
+    },
+    "assets": {
+      "host01": [
+        {
+          "file": "lab.py",
+          "target": "~/"
+        },
+        {
+          "file": "plan.json",
+          "target": "~/"
+        }
+      ]
+    }
+  },
+  "backend": {
+    "imageid": "ubuntu-4GB"
+  }
+}

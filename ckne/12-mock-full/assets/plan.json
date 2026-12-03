@@ -1,0 +1,25 @@
+{
+  "platform": "k3s-istio",
+  "prefix": "mock",
+  "tasks": [
+    "service",
+    "packet",
+    "route",
+    "metrics",
+    "isolation",
+    "endpoints",
+    "weights",
+    "dns",
+    "trace",
+    "ipam",
+    "nodeport",
+    "auth",
+    "logs",
+    "ready",
+    "tls",
+    "coredns",
+    "egress_policy",
+    "l7"
+  ],
+  "minutes": 120
+}

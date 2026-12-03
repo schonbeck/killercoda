@@ -1,0 +1,67 @@
+{
+  "title": "CKNE practice exam · Section A",
+  "description": "Nine tasks for a one-hour Killercoda session.",
+  "details": {
+    "intro": {
+      "text": "intro.md",
+      "background": "setup.sh",
+      "foreground": "wait.sh"
+    },
+    "steps": [
+      {
+        "title": "01. Restore a Service's backend port",
+        "text": "task-01.md"
+      },
+      {
+        "title": "02. Recover a broken packet path",
+        "text": "task-02.md"
+      },
+      {
+        "title": "03. Repair an HTTPRoute",
+        "text": "task-03.md"
+      },
+      {
+        "title": "04. Identify the slow backend in Prometheus",
+        "text": "task-04.md"
+      },
+      {
+        "title": "05. Limit ingress to an approved client",
+        "text": "task-05.md"
+      },
+      {
+        "title": "06. Publish a manually managed backend",
+        "text": "task-06.md"
+      },
+      {
+        "title": "07. Shift traffic to a canary",
+        "text": "task-07.md"
+      },
+      {
+        "title": "08. Repair Pod DNS",
+        "text": "task-08.md"
+      },
+      {
+        "title": "09. Find the slowest downstream span",
+        "text": "task-09.md"
+      }
+    ],
+    "finish": {
+      "text": "finish.md"
+    },
+    "assets": {
+      "host01": [
+        {
+          "file": "lab.py",
+          "target": "~/"
+        },
+        {
+          "file": "plan.json",
+          "target": "~/"
+        }
+      ]
+    }
+  },
+  "backend": {
+    "imageid": "ubuntu-4GB"
+  }
+}

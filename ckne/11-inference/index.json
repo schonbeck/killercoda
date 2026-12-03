@@ -1,0 +1,36 @@
+{
+  "title": "Gateway API inference routing",
+  "description": "Wire an InferencePool into an HTTPRoute using CPU-only fixtures.",
+  "details": {
+    "intro": {
+      "text": "intro.md",
+      "background": "setup.sh",
+      "foreground": "wait.sh"
+    },
+    "steps": [
+      {
+        "title": "01. Configure an inference-aware backend",
+        "text": "task-01.md",
+        "verify": "task-01.sh"
+      }
+    ],
+    "finish": {
+      "text": "finish.md"
+    },
+    "assets": {
+      "host01": [
+        {
+          "file": "lab.py",
+          "target": "~/"
+        },
+        {
+          "file": "plan.json",
+          "target": "~/"
+        }
+      ]
+    }
+  },
+  "backend": {
+    "imageid": "kubernetes-kubeadm-1node-4GB"
+  }
+}

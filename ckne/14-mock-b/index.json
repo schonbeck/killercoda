@@ -1,0 +1,67 @@
+{
+  "title": "CKNE practice exam · Section B",
+  "description": "Nine more tasks for a one-hour Killercoda session.",
+  "details": {
+    "intro": {
+      "text": "intro.md",
+      "background": "setup.sh",
+      "foreground": "wait.sh"
+    },
+    "steps": [
+      {
+        "title": "01. Trace a Pod IP to its allocation",
+        "text": "task-01.md"
+      },
+      {
+        "title": "02. Expose a workload at a fixed port",
+        "text": "task-02.md"
+      },
+      {
+        "title": "03. Use mesh identity to authorize requests",
+        "text": "task-03.md"
+      },
+      {
+        "title": "04. Audit the failing request",
+        "text": "task-04.md"
+      },
+      {
+        "title": "05. Recover a rollout's endpoints",
+        "text": "task-05.md"
+      },
+      {
+        "title": "06. Issue and verify a Gateway certificate",
+        "text": "task-06.md"
+      },
+      {
+        "title": "07. Add a CoreDNS alias",
+        "text": "task-07.md"
+      },
+      {
+        "title": "08. Restrict outbound traffic",
+        "text": "task-08.md"
+      },
+      {
+        "title": "09. Move an application to a new route",
+        "text": "task-09.md"
+      }
+    ],
+    "finish": {
+      "text": "finish.md"
+    },
+    "assets": {
+      "host01": [
+        {
+          "file": "lab.py",
+          "target": "~/"
+        },
+        {
+          "file": "plan.json",
+          "target": "~/"
+        }
+      ]
+    }
+  },
+  "backend": {
+    "imageid": "ubuntu-4GB"
+  }
+}

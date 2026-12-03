@@ -1,0 +1,10 @@
+{
+  "platform": "k3s",
+  "prefix": "lab",
+  "tasks": [
+    "ipam",
+    "packet",
+    "dns"
+  ],
+  "minutes": 30
+}

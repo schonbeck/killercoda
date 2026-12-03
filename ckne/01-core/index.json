@@ -1,0 +1,46 @@
+{
+  "title": "Core infrastructure and CNI",
+  "description": "Diagnose Pod IP allocation, packet flow, and DNS.",
+  "details": {
+    "intro": {
+      "text": "intro.md",
+      "background": "setup.sh",
+      "foreground": "wait.sh"
+    },
+    "steps": [
+      {
+        "title": "01. Trace a Pod IP to its allocation",
+        "text": "task-01.md",
+        "verify": "task-01.sh"
+      },
+      {
+        "title": "02. Recover a broken packet path",
+        "text": "task-02.md",
+        "verify": "task-02.sh"
+      },
+      {
+        "title": "03. Repair Pod DNS",
+        "text": "task-03.md",
+        "verify": "task-03.sh"
+      }
+    ],
+    "finish": {
+      "text": "finish.md"
+    },
+    "assets": {
+      "host01": [
+        {
+          "file": "lab.py",
+          "target": "~/"
+        },
+        {
+          "file": "plan.json",
+          "target": "~/"
+        }
+      ]
+    }
+  },
+  "backend": {
+    "imageid": "ubuntu-4GB"
+  }
+}

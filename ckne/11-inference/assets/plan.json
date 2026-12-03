@@ -1,0 +1,8 @@
+{
+  "platform": "istio",
+  "prefix": "lab",
+  "tasks": [
+    "inference"
+  ],
+  "minutes": 25
+}

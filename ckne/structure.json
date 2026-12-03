@@ -1,0 +1,48 @@
+{
+  "title": "CKNE Practice Labs",
+  "description": "Original Kubernetes networking labs and timed practice.",
+  "items": [
+    {
+      "path": "01-core"
+    },
+    {
+      "path": "02-service-dns"
+    },
+    {
+      "path": "03-gateway"
+    },
+    {
+      "path": "04-security"
+    },
+    {
+      "path": "05-observability"
+    },
+    {
+      "path": "06-cilium"
+    },
+    {
+      "path": "07-multus"
+    },
+    {
+      "path": "08-cross-cluster"
+    },
+    {
+      "path": "09-egress-gateway"
+    },
+    {
+      "path": "10-wireguard"
+    },
+    {
+      "path": "11-inference"
+    },
+    {
+      "path": "12-mock-full"
+    },
+    {
+      "path": "13-mock-a"
+    },
+    {
+      "path": "14-mock-b"
+    }
+  ]
+}

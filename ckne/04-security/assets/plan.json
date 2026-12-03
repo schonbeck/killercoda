@@ -1,0 +1,11 @@
+{
+  "platform": "k3s-istio",
+  "prefix": "lab",
+  "tasks": [
+    "isolation",
+    "egress_policy",
+    "tls",
+    "auth"
+  ],
+  "minutes": 40
+}

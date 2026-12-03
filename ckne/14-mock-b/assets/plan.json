@@ -1,0 +1,16 @@
+{
+  "platform": "k3s-istio",
+  "prefix": "mock",
+  "tasks": [
+    "ipam",
+    "nodeport",
+    "auth",
+    "logs",
+    "ready",
+    "tls",
+    "coredns",
+    "egress_policy",
+    "l7"
+  ],
+  "minutes": 45
+}

@@ -1,0 +1,8 @@
+{
+  "platform": "kubeadm",
+  "prefix": "lab",
+  "tasks": [
+    "multus"
+  ],
+  "minutes": 25
+}

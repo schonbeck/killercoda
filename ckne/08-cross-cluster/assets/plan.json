@@ -1,0 +1,8 @@
+{
+  "platform": "linux",
+  "prefix": "lab",
+  "tasks": [
+    "mesh"
+  ],
+  "minutes": 25
+}

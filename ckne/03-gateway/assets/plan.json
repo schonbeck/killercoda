@@ -1,0 +1,11 @@
+{
+  "platform": "istio",
+  "prefix": "lab",
+  "tasks": [
+    "route",
+    "weights",
+    "l7",
+    "nodeport"
+  ],
+  "minutes": 35
+}

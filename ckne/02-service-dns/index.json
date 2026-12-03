@@ -1,0 +1,51 @@
+{
+  "title": "Service networking and DNS",
+  "description": "Repair Services, EndpointSlices, CoreDNS, and a rollout.",
+  "details": {
+    "intro": {
+      "text": "intro.md",
+      "background": "setup.sh",
+      "foreground": "wait.sh"
+    },
+    "steps": [
+      {
+        "title": "01. Restore a Service's backend port",
+        "text": "task-01.md",
+        "verify": "task-01.sh"
+      },
+      {
+        "title": "02. Publish a manually managed backend",
+        "text": "task-02.md",
+        "verify": "task-02.sh"
+      },
+      {
+        "title": "03. Add a CoreDNS alias",
+        "text": "task-03.md",
+        "verify": "task-03.sh"
+      },
+      {
+        "title": "04. Recover a rollout's endpoints",
+        "text": "task-04.md",
+        "verify": "task-04.sh"
+      }
+    ],
+    "finish": {
+      "text": "finish.md"
+    },
+    "assets": {
+      "host01": [
+        {
+          "file": "lab.py",
+          "target": "~/"
+        },
+        {
+          "file": "plan.json",
+          "target": "~/"
+        }
+      ]
+    }
+  },
+  "backend": {
+    "imageid": "kubernetes-kubeadm-1node"
+  }
+}

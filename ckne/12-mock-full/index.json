@@ -1,0 +1,103 @@
+{
+  "title": "CKNE practice exam · 120 minutes",
+  "description": "18 original tasks and 100 points across all five domains.",
+  "details": {
+    "intro": {
+      "text": "intro.md",
+      "background": "setup.sh",
+      "foreground": "wait.sh"
+    },
+    "steps": [
+      {
+        "title": "01. Restore a Service's backend port",
+        "text": "task-01.md"
+      },
+      {
+        "title": "02. Recover a broken packet path",
+        "text": "task-02.md"
+      },
+      {
+        "title": "03. Repair an HTTPRoute",
+        "text": "task-03.md"
+      },
+      {
+        "title": "04. Identify the slow backend in Prometheus",
+        "text": "task-04.md"
+      },
+      {
+        "title": "05. Limit ingress to an approved client",
+        "text": "task-05.md"
+      },
+      {
+        "title": "06. Publish a manually managed backend",
+        "text": "task-06.md"
+      },
+      {
+        "title": "07. Shift traffic to a canary",
+        "text": "task-07.md"
+      },
+      {
+        "title": "08. Repair Pod DNS",
+        "text": "task-08.md"
+      },
+      {
+        "title": "09. Find the slowest downstream span",
+        "text": "task-09.md"
+      },
+      {
+        "title": "10. Trace a Pod IP to its allocation",
+        "text": "task-10.md"
+      },
+      {
+        "title": "11. Expose a workload at a fixed port",
+        "text": "task-11.md"
+      },
+      {
+        "title": "12. Use mesh identity to authorize requests",
+        "text": "task-12.md"
+      },
+      {
+        "title": "13. Audit the failing request",
+        "text": "task-13.md"
+      },
+      {
+        "title": "14. Recover a rollout's endpoints",
+        "text": "task-14.md"
+      },
+      {
+        "title": "15. Issue and verify a Gateway certificate",
+        "text": "task-15.md"
+      },
+      {
+        "title": "16. Add a CoreDNS alias",
+        "text": "task-16.md"
+      },
+      {
+        "title": "17. Restrict outbound traffic",
+        "text": "task-17.md"
+      },
+      {
+        "title": "18. Move an application to a new route",
+        "text": "task-18.md"
+      }
+    ],
+    "finish": {
+      "text": "finish.md"
+    },
+    "assets": {
+      "host01": [
+        {
+          "file": "lab.py",
+          "target": "~/"
+        },
+        {
+          "file": "plan.json",
+          "target": "~/"
+        }
+      ]
+    }
+  },
+  "backend": {
+    "imageid": "ubuntu-4GB"
+  }
+}

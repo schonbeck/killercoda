@@ -1,0 +1,11 @@
+{
+  "platform": "kubeadm",
+  "prefix": "lab",
+  "tasks": [
+    "service",
+    "endpoints",
+    "coredns",
+    "ready"
+  ],
+  "minutes": 35
+}

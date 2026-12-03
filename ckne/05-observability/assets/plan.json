@@ -1,0 +1,10 @@
+{
+  "platform": "kubeadm",
+  "prefix": "lab",
+  "tasks": [
+    "metrics",
+    "trace",
+    "logs"
+  ],
+  "minutes": 25
+}
