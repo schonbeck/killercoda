@@ -98,7 +98,7 @@ def render():
         prefix = "mock" if exam else "lab"
         root = f"{LAB_DIR}/{slug}"
         steps = []
-        intro = f"# {title}\n\n" + INTRO
+        intro = INTRO
         if slug == "12-mock-full":
             intro += "\nUse a Killercoda session that allows more than two hours. The free session is limited to one hour. Sections A and B have the same questions in shorter sessions.\n"
         elif exam:

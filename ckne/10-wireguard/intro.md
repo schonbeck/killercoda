@@ -1,5 +1,3 @@
-# Cilium WireGuard
-
 This scenario creates a dedicated practice environment. Wait for **CKNE lab ready** in the terminal.
 
 - Use the namespace or context named in each task.
