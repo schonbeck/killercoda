@@ -155,6 +155,13 @@ def ready(ns, *, context=None):
 def verify(task):
     return TASKS[task][2](f"{PREFIX}{task}")
 
+def read_answer_lines(ns, expected):
+    path = WORK / f"{ns}.txt"
+    values = [line.strip() for line in path.read_text().splitlines() if line.strip()]
+    if len(values) != expected:
+        raise ValueError(f"{path.name} requires {expected} values, one per line in the order shown.")
+    return values
+
 def main():
     mode, *args = sys.argv[1:]
     STATE.mkdir(exist_ok=True)

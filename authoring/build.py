@@ -112,6 +112,11 @@ def render():
             task = TASKS[name]
             ns = prefix + name
             text = scoped(task.mock or task.prompt if exam else task.prompt, ns)
+            if task.answer_lines:
+                layout = "\n".join(f"<{field}>" for field in task.answer_lines)
+                text += (f"\n\nSave the answer in `~/ckne/{ns}.txt` as plain text with one value per line "
+                         "in the order shown. Replace each placeholder, including the angle brackets, "
+                         f"with the value you found.\n\n```text\n{layout}\n```")
             if exam:
                 text += f"\n\n**{task.points} points**"
             else:

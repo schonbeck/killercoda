@@ -36,9 +36,9 @@ def setup_metrics(ns):
     ready(ns)
 
 def check_metrics(ns):
-    answer = json.loads((WORK / f"{ns}.json").read_text())
+    backend, seconds = read_answer_lines(ns, 2)
     wanted = ("routing", 0.781) if PREFIX == "mock" else ("settlement", 0.642)
-    assert (answer["backend"], float(answer["seconds"])) == wanted, "Report the maximum and its backend."
+    assert (backend, float(seconds)) == wanted, "Report the maximum and its backend."
 
 def setup_trace(ns):
     namespace(ns)
@@ -65,9 +65,9 @@ def setup_trace(ns):
                      f"--post-data={json.dumps(spans)}", "http://collector:9411/api/v2/spans"), 45)
 
 def check_trace(ns):
-    trace = json.loads((WORK / f"{ns}.json").read_text())
+    service, operation, microseconds = read_answer_lines(ns, 3)
     wanted = ("pricing", "resolve-quote", 380000) if PREFIX == "mock" else ("billing", "commit-ledger", 490000)
-    assert (trace["service"], trace["operation"], int(trace["microseconds"])) == wanted
+    assert (service, operation, int(microseconds)) == wanted, "Report the longest non-root span."
 
 def setup_logs(ns):
     namespace(ns)
@@ -79,6 +79,6 @@ def setup_logs(ns):
     ready(ns)
 
 def check_logs(ns):
-    answer = json.loads((WORK / f"{ns}.json").read_text())
+    request_id, status, detail = read_answer_lines(ns, 3)
     wanted = (503, "no_healthy_upstream") if PREFIX == "mock" else (504, "upstream_timeout")
-    assert (answer["request_id"], int(answer["status"]), answer["detail"]) == ("r888", *wanted)
+    assert (request_id, int(status), detail) == ("r888", *wanted), "Report the values from the requested log entry."

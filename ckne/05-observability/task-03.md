@@ -1,4 +1,12 @@
-Identify what the edge proxy reported for request `r888`. Write `~/ckne/lablogs.json` with `request_id`, numeric `status`, and `detail` from that event.
+Find the edge proxy log entry for request `r888` in namespace `lablogs`.
+
+Save the answer in `~/ckne/lablogs.txt` as plain text with one value per line in the order shown. Replace each placeholder, including the angle brackets, with the value you found.
+
+```text
+<request-id>
+<http-status-code-as-an-integer>
+<detail-value>
+```
 
 <details>
 <summary>Guidance and verification</summary>

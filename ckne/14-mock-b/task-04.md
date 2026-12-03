@@ -1,3 +1,11 @@
-Identify what the edge proxy reported for request `r888`. Write `~/ckne/mocklogs.json` with `request_id`, numeric `status`, and `detail` from that event.
+Find the edge proxy log entry for request `r888` in namespace `mocklogs`.
+
+Save the answer in `~/ckne/mocklogs.txt` as plain text with one value per line in the order shown. Replace each placeholder, including the angle brackets, with the value you found.
+
+```text
+<request-id>
+<http-status-code-as-an-integer>
+<detail-value>
+```
 
 **5 points**

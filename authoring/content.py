@@ -10,6 +10,7 @@ class Task:
     guide: str
     reference: str
     mock: str = ""
+    answer_lines: tuple[str, ...] = ()
 
 CNI = "Core infrastructure and CNI"
 SERVICE = "Service networking and DNS"
@@ -24,11 +25,12 @@ ISTIO = "https://istio.io/latest/docs/"
 
 TASKS = {
     "ipam": Task("Trace a Pod IP to its allocation", CNI, 5,
-        "Operations needs evidence of how Pod `probe` got its address. Write `~/ckne/{ns}.json` with `node`, `address` (the Pod IP) and `allocation` (the node's IPv4 Pod CIDR).",
-        "Find the Pod with `kubectl -n {ns} get pod probe -o wide`. Read the assigned node's `spec.podCIDR`. If Cilium owns allocation, inspect the matching `CiliumNode.spec.ipam.podCIDRs`. Record the observed values in the requested JSON.",
-        K8S + "concepts/cluster-administration/networking/"),
+        "Find the node running Pod `probe` in namespace `{ns}`, the Pod's IPv4 address, and the node's IPv4 Pod CIDR.",
+        "Find the Pod with `kubectl -n {ns} get pod probe -o wide`. Read the assigned node's `spec.podCIDR`. If Cilium owns allocation, inspect the matching `CiliumNode.spec.ipam.podCIDRs`. Copy the three observed values to the text file in the order shown.",
+        K8S + "concepts/cluster-administration/networking/",
+        answer_lines=("node-name", "pod-ipv4-address", "node-ipv4-pod-cidr")),
     "packet": Task("Recover a broken packet path", CNI, 5,
-        "The Linux namespace `{ns}a` cannot ping `192.0.2.2` in `{ns}b`. Restore ICMP with the existing interfaces and addresses. Save a text packet capture showing an echo request and reply as `~/ckne/{ns}.txt`.",
+        "The Linux namespace `{ns}a` cannot ping `192.0.2.2` in `{ns}b`. Restore ICMP with the existing interfaces and addresses. Save the plain-text output from `tcpdump` to `~/ckne/{ns}.txt`. The output must show at least one ICMP echo request and one ICMP echo reply.",
         "Check each side with `ip -n {ns}b address`. Compare traffic on the wire and the receive chain. Run `ip netns exec {ns}b iptables -L INPUT -n -v`; remove the matching ICMP DROP rule. Start `ip netns exec {ns}b timeout 10 tcpdump -ni right -c 2 icmp > ~/ckne/{ns}.txt &`, then ping from `{ns}a` after the capture starts.",
         "https://www.tcpdump.org/manpages/tcpdump.1.html"),
     "dns": Task("Repair Pod DNS", CNI, 5,
@@ -85,17 +87,20 @@ TASKS = {
         "Use an Egress NetworkPolicy selecting `app: builder`. Allow TCP 8080 to Pods labeled `app: registry`. A separate DNS rule would be required if clients used DNS names.",
         K8S + "concepts/services-networking/network-policies/"),
     "metrics": Task("Identify the slow backend in Prometheus", OBSERVE, 5,
-        "Query live Prometheus and identify the maximum value of `edge_request_duration_seconds`. Write `~/ckne/{ns}.json` with `backend` and numeric `seconds`.",
+        "Query live Prometheus in namespace `{ns}`. Find the maximum value of `edge_request_duration_seconds` and its `backend` label.",
         "From the host, forward port 9090 of `svc/prometheus`. Query the Prometheus UI or API with `topk(1, edge_request_duration_seconds)` and record the label and sample value.",
-        "https://prometheus.io/docs/prometheus/latest/querying/basics/"),
+        "https://prometheus.io/docs/prometheus/latest/querying/basics/",
+        answer_lines=("backend-label-value", "duration-in-seconds-as-a-number")),
     "trace": Task("Find the slowest downstream span", OBSERVE, 5,
-        "In Jaeger, inspect trace ID `5a99ee08123456a1`. Record the longest non-root span in `~/ckne/{ns}.json` with fields `service`, `operation`, and numeric `microseconds`.",
-        "Forward port 16686 of `svc/jaeger` and open the trace or get `/api/traces/5a99ee08123456a1`. Compare child spans only. Durations in the JSON are in microseconds.",
-        "https://www.jaegertracing.io/docs/1.76/apis/"),
+        "In Jaeger in namespace `{ns}`, inspect trace ID `5a99ee08123456a1`. Find the longest non-root span.",
+        "Forward port 16686 of `svc/jaeger` and open the trace or get `/api/traces/5a99ee08123456a1`. Compare child spans only. The Jaeger API reports span durations in microseconds.",
+        "https://www.jaegertracing.io/docs/1.76/apis/",
+        answer_lines=("service-name", "operation-name", "duration-in-microseconds-as-an-integer")),
     "logs": Task("Audit the failing request", OBSERVE, 5,
-        "Identify what the edge proxy reported for request `r888`. Write `~/ckne/{ns}.json` with `request_id`, numeric `status`, and `detail` from that event.",
+        "Find the edge proxy log entry for request `r888` in namespace `{ns}`.",
         "Inspect `kubectl -n {ns} logs proxy`. Filter on the request ID before copying the status and detail to the answer file.",
-        K8S + "concepts/cluster-administration/logging/"),
+        K8S + "concepts/cluster-administration/logging/",
+        answer_lines=("request-id", "http-status-code-as-an-integer", "detail-value")),
     "cni": Task("Install Cilium without kube-proxy", CNI, 0,
         "A new lab cluster has no CNI and kube-proxy is absent. Install Cilium so Pod `probe` can resolve and call `http://relay`. Configure Kubernetes IPAM and kube-proxy replacement. The direct API address is in `~/ckne/api-address`.",
         "Use the Cilium 1.20.5 OCI chart in `kube-system`. Set `k8sServiceHost` from the file, `k8sServicePort=6443`, `kubeProxyReplacement=true`, `ipam.mode=kubernetes` and `operator.replicas=1`. Check the agent and CoreDNS before testing the Service.",

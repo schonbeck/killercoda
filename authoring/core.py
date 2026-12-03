@@ -4,12 +4,12 @@ def setup_ipam(ns):
     ready(ns)
 
 def check_ipam(ns):
+    node_name, address, allocation = read_answer_lines(ns, 3)
     pod = get("pod", "probe", ns)
     node = get("node", pod["spec"]["nodeName"])
-    answer = json.loads((WORK / f"{ns}.json").read_text())
     ip = ipaddress.ip_address(pod["status"]["podIP"])
-    cidr = ipaddress.ip_network(answer["allocation"])
-    assert answer["node"] == node["metadata"]["name"] and answer["address"] == str(ip), "Wrong node or pod IP."
+    cidr = ipaddress.ip_network(allocation)
+    assert node_name == node["metadata"]["name"] and address == str(ip), "Wrong node or Pod IP."
     assert ip in cidr, "The allocation must contain the pod IP."
     if node["spec"].get("podCIDR"):
         assert str(cidr) == node["spec"]["podCIDR"], "Use the node's PodCIDR."
