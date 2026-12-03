@@ -9,3 +9,10 @@ Save the answer in `~/ckne/mockipam.txt` as plain text with one value per line i
 ```
 
 **5 points**
+
+<details>
+<summary>Theory</summary>
+
+IP address management (IPAM) assigns addresses to Pods. A Pod CIDR is a range reserved for Pod addresses. When IPAM allocates ranges per node, multiple Pods on a node can draw addresses from that node's range.
+
+</details>

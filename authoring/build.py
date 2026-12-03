@@ -139,7 +139,8 @@ def render():
                          f"with the value you found.\n\n```text\n{layout}\n```")
             if exam:
                 text += f"\n\n**{task.points} points**"
-            else:
+            text += f"\n\n<details>\n<summary>Theory</summary>\n\n{task.theory}\n\n</details>"
+            if not exam:
                 text += ("\n\n<details>\n<summary>Guidance and verification</summary>\n\n"
                          + scoped(task.guide, ns) + f"\n\n[Reference]({task.reference})\n\n</details>")
             path = f"task-{position:02d}"

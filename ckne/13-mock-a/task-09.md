@@ -9,3 +9,10 @@ Save the answer in `~/ckne/mocktrace.txt` as plain text with one value per line 
 ```
 
 **5 points**
+
+<details>
+<summary>Theory</summary>
+
+A trace groups the operations that handled one request. A span records one operation and its duration, and a parent relationship shows where the span fits in the request. The root span often covers the entire request, including time spent in child spans.
+
+</details>

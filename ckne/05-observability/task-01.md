@@ -8,6 +8,13 @@ Save the answer in `~/ckne/labmetrics.txt` as plain text with one value per line
 ```
 
 <details>
+<summary>Theory</summary>
+
+Prometheus represents each unique set of metric labels as a separate time series. An instant query compares values at one evaluation time. Labels identify the backend or other dimension associated with each value.
+
+</details>
+
+<details>
 <summary>Guidance and verification</summary>
 
 From the host, forward port 9090 of `svc/prometheus`. Query the Prometheus UI or API with `topk(1, edge_request_duration_seconds)` and record the label and sample value.

@@ -9,3 +9,10 @@ Save the answer in `~/ckne/mocklogs.txt` as plain text with one value per line i
 ```
 
 **5 points**
+
+<details>
+<summary>Theory</summary>
+
+An access log records what a proxy observed while handling a request. A request ID can connect related log entries, the status code records the HTTP outcome, and a detail field can explain how the proxy reached that outcome.
+
+</details>
