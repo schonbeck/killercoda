@@ -4,8 +4,13 @@ CILIUM_VERSION = "1.20.5"
 
 def bootstrap_cluster(name="ckne", *, cilium=False, agents=0, network=None, cidr="10.42.0.0/16",
                       service_cidr="10.43.0.0/16"):
-    install_binary("kubectl", "https://dl.k8s.io/release/v1.37.2/bin/linux/amd64/kubectl")
-    binary = install_binary("k3d", f"https://github.com/k3d-io/k3d/releases/download/{K3D_VERSION}/k3d-linux-amd64")
+    setup_stage("Preparing kubectl and k3d")
+    with ThreadPoolExecutor(max_workers=2) as downloads:
+        kubectl = downloads.submit(install_binary, "kubectl", "https://dl.k8s.io/release/v1.37.2/bin/linux/amd64/kubectl")
+        k3d = downloads.submit(install_binary, "k3d",
+                               f"https://github.com/k3d-io/k3d/releases/download/{K3D_VERSION}/k3d-linux-amd64")
+        kubectl.result()
+        binary = k3d.result()
     for cli in ("kubectl", "k3d"):
         executable = Path("/usr/local/bin") / cli
         if not executable.exists() and not executable.is_symlink():
@@ -20,8 +25,10 @@ def bootstrap_cluster(name="ckne", *, cilium=False, agents=0, network=None, cidr
         options += ["--network", network]
     if cilium:
         options += ["--wait=false"]
+    setup_stage(f"Starting K3s cluster '{name}' (may download container images)")
     command(binary, "cluster", "create", name, "--image", K3S_IMAGE, "--agents", str(agents),
             "--timeout", "180s", *options, timeout=220)
+    setup_stage(f"Waiting for the Kubernetes API in '{name}'")
     poll(lambda: k("get", "--raw", "/readyz", context=f"k3d-{name}"), 60)
 
 def node_container_ip(name):
@@ -29,6 +36,7 @@ def node_container_ip(name):
     return next(net["IPAddress"] for net in addresses.values() if net["IPAddress"])
 
 def cilium_install(*flags):
+    setup_stage("Installing Cilium and waiting for its nodes")
     endpoint = node_container_ip("k3d-ckne-server-0")
     helm("upgrade", "--install", "cilium", "oci://quay.io/cilium/charts/cilium",
          "--version", CILIUM_VERSION, "-n", "kube-system",

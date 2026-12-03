@@ -1,9 +1,11 @@
 """Runtime for original CKNE labs. Rendered with a scenario-specific task list."""
+from concurrent.futures import ThreadPoolExecutor
 import ipaddress
 import json
 import os
 from pathlib import Path
 import re
+from shutil import which
 import subprocess
 import sys
 import time
@@ -17,7 +19,14 @@ ISTIO_VERSION = "1.32.0"
 GATEWAY_VERSION = "v1.6.1"
 APP_GROUP = "gateway.networking.k8s.io"
 RESULTS = STATE / "results.json"
+STARTED_AT = time.monotonic()
 os.environ["PATH"] = f"{STATE / 'bin'}:{os.environ['PATH']}"
+
+def setup_stage(message):
+    pending = STATE / "progress.tmp"
+    pending.write_text(message + "\n")
+    pending.replace(STATE / "progress")
+    print(f"[{int(time.monotonic() - STARTED_AT)}s] {message}", flush=True)
 
 def command(*args, data=None, timeout=30):
     proc = subprocess.run(args, input=data, text=True, capture_output=True, timeout=timeout)
@@ -119,7 +128,9 @@ def helm(*args, timeout=220):
 
 def install_istio(gateway=False):
     if gateway:
+        setup_stage("Installing Gateway API definitions")
         gateway_crds()
+    setup_stage("Installing Istio and waiting for its control plane")
     helm("repo", "add", "istio", "https://istio-release.storage.googleapis.com/charts", "--force-update")
     helm("upgrade", "--install", "istio-base", "istio/base", "--version", ISTIO_VERSION,
          "-n", "istio-system", "--create-namespace", "--wait", "--timeout", "180s")
@@ -162,6 +173,23 @@ def read_answer_lines(ns, expected):
         raise ValueError(f"{path.name} requires {expected} values, one per line in the order shown.")
     return values
 
+def install_packet_tools():
+    tools = {"tcpdump": "tcpdump", "iptables": "iptables", "ip": "iproute2", "ping": "iputils-ping"}
+    missing = [package for executable, package in tools.items() if not which(executable)]
+    if not missing:
+        return
+    install = ("env", "DEBIAN_FRONTEND=noninteractive", "apt-get", "install", "-y",
+               "--no-install-recommends", *missing)
+    setup_stage(f"Installing packet tools ({', '.join(missing)})")
+    try:
+        command(*install, timeout=100)
+    except RuntimeError as error:
+        print(error, flush=True)
+        setup_stage("Refreshing Ubuntu package lists")
+        command("apt-get", "update", timeout=100)
+        setup_stage(f"Installing packet tools ({', '.join(missing)})")
+        command(*install, timeout=150)
+
 def main():
     mode, *args = sys.argv[1:]
     STATE.mkdir(exist_ok=True)
@@ -171,20 +199,18 @@ def main():
             return 0
         if PLATFORM in {"k3s", "k3s-istio"}:
             bootstrap_cluster()
-        if PLATFORM in {"kubeadm", "istio", "k3s", "k3s-istio"}:
+        elif PLATFORM in {"kubeadm", "istio"}:
+            setup_stage("Checking the Kubernetes API")
             poll(lambda: k("get", "--raw", "/readyz"), 60)
         if PLATFORM in {"istio", "k3s-istio"}:
             install_istio(gateway=True)
         if "packet" in SELECTION:
-            tools = ("tcpdump", "iptables", "ip", "ping")
-            from shutil import which
-            if any(which(tool) is None for tool in tools):
-                command("apt-get", "update", timeout=100)
-                command("apt-get", "install", "-y", "tcpdump", "iptables", "iproute2", "iputils-ping", timeout=150)
-        for task in SELECTION:
+            install_packet_tools()
+        for index, task in enumerate(SELECTION, start=1):
             title, setup, _ = TASKS[task]
-            print(f"Preparing {title}", flush=True)
+            setup_stage(f"Preparing task {index}/{len(SELECTION)}: {title}")
             setup(f"{PREFIX}{task}")
+        setup_stage("Setup complete")
         (STATE / "ready").touch()
         return 0
     if not (STATE / "ready").exists():
@@ -592,8 +618,13 @@ CILIUM_VERSION = "1.20.5"
 
 def bootstrap_cluster(name="ckne", *, cilium=False, agents=0, network=None, cidr="10.42.0.0/16",
                       service_cidr="10.43.0.0/16"):
-    install_binary("kubectl", "https://dl.k8s.io/release/v1.37.2/bin/linux/amd64/kubectl")
-    binary = install_binary("k3d", f"https://github.com/k3d-io/k3d/releases/download/{K3D_VERSION}/k3d-linux-amd64")
+    setup_stage("Preparing kubectl and k3d")
+    with ThreadPoolExecutor(max_workers=2) as downloads:
+        kubectl = downloads.submit(install_binary, "kubectl", "https://dl.k8s.io/release/v1.37.2/bin/linux/amd64/kubectl")
+        k3d = downloads.submit(install_binary, "k3d",
+                               f"https://github.com/k3d-io/k3d/releases/download/{K3D_VERSION}/k3d-linux-amd64")
+        kubectl.result()
+        binary = k3d.result()
     for cli in ("kubectl", "k3d"):
         executable = Path("/usr/local/bin") / cli
         if not executable.exists() and not executable.is_symlink():
@@ -608,8 +639,10 @@ def bootstrap_cluster(name="ckne", *, cilium=False, agents=0, network=None, cidr
         options += ["--network", network]
     if cilium:
         options += ["--wait=false"]
+    setup_stage(f"Starting K3s cluster '{name}' (may download container images)")
     command(binary, "cluster", "create", name, "--image", K3S_IMAGE, "--agents", str(agents),
             "--timeout", "180s", *options, timeout=220)
+    setup_stage(f"Waiting for the Kubernetes API in '{name}'")
     poll(lambda: k("get", "--raw", "/readyz", context=f"k3d-{name}"), 60)
 
 def node_container_ip(name):
@@ -617,6 +650,7 @@ def node_container_ip(name):
     return next(net["IPAddress"] for net in addresses.values() if net["IPAddress"])
 
 def cilium_install(*flags):
+    setup_stage("Installing Cilium and waiting for its nodes")
     endpoint = node_container_ip("k3d-ckne-server-0")
     helm("upgrade", "--install", "cilium", "oci://quay.io/cilium/charts/cilium",
          "--version", CILIUM_VERSION, "-n", "kube-system",
