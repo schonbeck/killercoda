@@ -1,6 +1,7 @@
 """Generate and validate the plain Killercoda scenario files."""
 import argparse
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -44,6 +45,8 @@ else
     touch "$state/failed"
 fi
 """
+# Killercoda sends foreground commands directly to the learner's shell.
+FOREGROUND = 'bash "$HOME/ckne-wait.sh"\n'
 WAIT = r"""#!/usr/bin/env bash
 state="$HOME/.ckne-lab"
 printf 'Preparing the CKNE lab.\n'
@@ -127,7 +130,8 @@ def render():
             "```bash\npython3 ~/lab.py grade\n```{{exec}}\n"
             if exam else "Review any checks you missed, then continue with the next scenario.\n")
         files[f"{root}/setup.sh"] = SETUP
-        files[f"{root}/wait.sh"] = WAIT
+        files[f"{root}/wait.sh"] = FOREGROUND
+        files[f"{root}/assets/ckne-wait.sh"] = WAIT
         files[f"{root}/assets/lab.py"] = runner
         files[f"{root}/assets/plan.json"] = json_text(dict(platform=platform, prefix=prefix, tasks=tasks, minutes=minutes))
         image = {"kubeadm": "kubernetes-kubeadm-1node", "istio": "kubernetes-kubeadm-1node-4GB"}.get(platform, "ubuntu-4GB")
@@ -138,7 +142,8 @@ def render():
             "details": {
                 "intro": {"text": "intro.md", "background": "setup.sh", "foreground": "wait.sh"},
                 "steps": steps, "finish": {"text": "finish.md"},
-                "assets": {"host01": [{"file": "lab.py", "target": "~/"},
+                "assets": {"host01": [{"file": "ckne-wait.sh", "target": "~/"},
+                                      {"file": "lab.py", "target": "~/"},
                                       {"file": "plan.json", "target": "~/"}]},
             },
             "backend": {"imageid": image},
@@ -177,6 +182,36 @@ def validate(files):
         assert set(scope["TASKS"]) == set(TASKS)
         for title, setup, check in scope["TASKS"].values():
             assert title and callable(setup) and callable(check)
+    validate_foreground(files)
+
+def validate_foreground(files):
+    scenario = f"{LAB_DIR}/{SCENARIOS[0][0]}"
+    details = json.loads(files[f"{scenario}/index.json"])["details"]
+    foreground = files[f"{scenario}/{details['intro']['foreground']}"]
+    with tempfile.TemporaryDirectory() as folder:
+        home = Path(folder)
+        for asset in details["assets"]["host01"]:
+            if asset["target"] == "~/":
+                name = asset["file"]
+                (home / name).write_text(files[f"{scenario}/assets/{name}"])
+        state = home / ".ckne-lab"
+        state.mkdir()
+        (state / "setup.log").write_text("Example setup error\n")
+        for marker, message, status in (
+            ("ready", "CKNE lab ready.", 0),
+            ("failed", "Example setup error", 1),
+        ):
+            flag = state / marker
+            flag.touch()
+            result = subprocess.run(
+                ["bash", "--noprofile", "--norc", "-i"],
+                input=foreground + 'printf "Shell still open after status %s\\n" "$?"\n',
+                env={**os.environ, "HOME": str(home)},
+                text=True, capture_output=True, timeout=5, check=True,
+            )
+            assert message in result.stdout, result.stdout
+            assert f"Shell still open after status {status}" in result.stdout, result.stdout
+            flag.unlink()
 
 def main():
     parser = argparse.ArgumentParser()

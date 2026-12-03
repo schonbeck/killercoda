@@ -35,6 +35,10 @@
     "assets": {
       "host01": [
         {
+          "file": "ckne-wait.sh",
+          "target": "~/"
+        },
+        {
           "file": "lab.py",
           "target": "~/"
         },
